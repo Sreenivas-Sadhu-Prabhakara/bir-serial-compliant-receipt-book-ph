@@ -1,0 +1,16 @@
+# the built binary
+/bir-serial-compliant-receipt-book-ph
+/bir-serial-compliant-receipt-book-ph.exe
+
+# the receipt book — the business's own sales and buyers, never commit it
+*-data.json
+*-data.json.tmp-*
+*.csv
+eis-export*.json
+
+.tmp/
+node_modules/
+.DS_Store
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>BIR Serial-Compliant Receipt Book · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Serial-Compliant Receipt Book <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag datafile" id="data-file" title="Where your book is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · Philippines</p>
+    <h1>BIR serial-compliant receipt book for trucking, 3PL and courier businesses</h1>
+    <p class="lede">Issue invoices, official receipts, delivery receipts and billing statements strictly in order from the ranges on your Authority to Print, account for every serial, track the 2307s your customers still owe you, and close each month with the sales and collection summary.</p>
+    <div class="who">
+      <span class="pill">Trucking · 3PL · courier</span>
+      <span class="pill reg">NIRC ss. 113, 237, 238 · RA 11976 (EOPT) · Form 2307</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="note" id="ready-note" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="issue" aria-pressed="true">Issue a document</button>
+    <button type="button" data-tab="book" aria-pressed="false">The book</button>
+    <button type="button" data-tab="series" aria-pressed="false">Number series (ATP)</button>
+    <button type="button" data-tab="receivables" aria-pressed="false">Unpaid invoices</button>
+    <button type="button" data-tab="summary" aria-pressed="false">Sales &amp; collection summary</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Business &amp; rates</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── issue ───────── -->
+  <section class="card panel" id="panel-issue">
+    <h2>Issue a document</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="doc-type">Document</label>
+        <select id="doc-type"></select>
+      </div>
+      <div class="field">
+        <label for="doc-date">Date</label>
+        <input type="date" id="doc-date">
+      </div>
+      <div class="field">
+        <label for="doc-serial">Serial <span class="hint" id="next-hint"></span></label>
+        <input type="text" id="doc-serial" inputmode="numeric" placeholder="leave blank for the next serial">
+      </div>
+    </div>
+    <p class="hint">Leave the serial blank to take the next one. Type a number only to record a leaf already filled in by hand.</p>
+
+    <h3 class="sub" id="party-heading">Buyer</h3>
+    <div class="row2">
+      <div class="field"><label for="buyer-name">Registered name</label><input type="text" id="buyer-name" autocomplete="off"></div>
+      <div class="field"><label for="buyer-tin">TIN <span class="hint">with branch code</span></label><input type="text" id="buyer-tin" autocomplete="off" placeholder="000-000-000-000"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="buyer-address">Address</label><input type="text" id="buyer-address" autocomplete="off"></div>
+      <div class="field checkfield"><label><input type="checkbox" id="buyer-vat"> Buyer is VAT-registered</label></div>
+    </div>
+
+    <div id="lines-block">
+      <h3 class="sub">Lines</h3>
+      <div class="tablewrap">
+        <table class="breakdown lines">
+          <thead><tr><th>Description</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price ₱</th><th>VAT</th><th></th></tr></thead>
+          <tbody id="lines"></tbody>
+        </table>
+      </div>
+      <div class="btnrow tight">
+        <button type="button" class="btn ghost" id="add-line">Add a line</button>
+        <label class="inline"><input type="checkbox" id="incl-vat"> Prices already include VAT</label>
+      </div>
+    </div>
+
+    <div id="trip-block" hidden>
+      <h3 class="sub">Trip</h3>
+      <div class="row2">
+        <div class="field"><label for="trip-plate">Plate no.</label><input type="text" id="trip-plate"></div>
+        <div class="field"><label for="trip-driver">Driver</label><input type="text" id="trip-driver"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="trip-origin">Origin</label><input type="text" id="trip-origin"></div>
+        <div class="field"><label for="trip-dest">Destination</label><input type="text" id="trip-dest"></div>
+      </div>
+    </div>
+
+    <div id="apply-block" hidden>
+      <h3 class="sub">Invoices paid by this receipt</h3>
+      <p class="hint">Cash is what was handed over. Withheld is the creditable withholding tax the customer deducted; you will need their BIR Form 2307 for it. The expected figure uses the rate in Business &amp; rates on the VAT-exclusive amount.</p>
+      <div class="tablewrap">
+        <table class="breakdown">
+          <thead><tr><th>Invoice</th><th>Customer</th><th class="num">Balance</th><th class="num">Cash ₱</th><th class="num">Withheld ₱</th></tr></thead>
+          <tbody id="apply-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="bill-block" hidden>
+      <h3 class="sub">Invoices on this statement</h3>
+      <div class="tablewrap">
+        <table class="breakdown">
+          <thead><tr><th></th><th>Invoice</th><th>Date</th><th>Customer</th><th class="num">Balance</th></tr></thead>
+          <tbody id="bill-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field"><label for="doc-ref">Reference <span class="hint">PO, waybill or booking no.</span></label><input type="text" id="doc-ref"></div>
+      <div class="field"><label for="doc-notes">Notes</label><input type="text" id="doc-notes"></div>
+    </div>
+
+    <div id="preview" class="preview"></div>
+    <div class="btnrow">
+      <button type="button" class="btn ghost" id="do-preview">Check totals</button>
+      <button type="button" class="btn primary" id="do-issue">Issue</button>
+      <button type="button" class="btn ghost" id="do-clear">Clear</button>
+    </div>
+  </section>
+
+  <!-- ───────── book ───────── -->
+  <section class="card panel" id="panel-book" hidden>
+    <h2>Every serial used</h2>
+    <div class="row3">
+      <div class="field"><label for="book-type">Document</label><select id="book-type"><option value="">All</option></select></div>
+      <div class="field"><label for="book-from">From</label><input type="date" id="book-from"></div>
+      <div class="field"><label for="book-to">To</label><input type="date" id="book-to"></div>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown" id="book-table">
+        <thead><tr><th>Document</th><th>Serial</th><th>Date</th><th>Status</th><th>Party</th><th class="num">Amount</th><th class="num">Balance</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="book-empty" hidden>Nothing in the book for this filter.</p>
+  </section>
+
+  <!-- ───────── series ───────── -->
+  <section class="card panel" id="panel-series" hidden>
+    <h2>Approved number series</h2>
+    <p class="hint">One row per range printed under an Authority to Print. Every serial from the first to the highest used must be accounted for as issued, void or spoiled; anything else shows as a gap.</p>
+    <div id="series-list"></div>
+
+    <h3 class="sub">Add a range</h3>
+    <div class="row3">
+      <div class="field"><label for="s-type">Document</label><select id="s-type"></select></div>
+      <div class="field"><label for="s-atp">ATP number <span class="hint">as printed on the form</span></label><input type="text" id="s-atp"></div>
+      <div class="field"><label for="s-atpdate">ATP date</label><input type="date" id="s-atpdate"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="s-from">First serial</label><input type="text" id="s-from" inputmode="numeric"></div>
+      <div class="field"><label for="s-to">Last serial</label><input type="text" id="s-to" inputmode="numeric"></div>
+      <div class="field"><label for="s-exp">Valid until <span class="hint">only if your ATP states one</span></label><input type="date" id="s-exp"></div>
+    </div>
+    <div class="field"><label for="s-note">Note <span class="hint">printer, booklet numbers</span></label><input type="text" id="s-note"></div>
+    <div class="btnrow"><button type="button" class="btn primary" id="add-series">Add range</button></div>
+
+    <h3 class="sub">Record a spoiled or lost leaf</h3>
+    <p class="hint">An unused leaf that was torn, lost or cancelled before use. Its serial is then accounted for. To cancel a document already issued, void it from the book instead.</p>
+    <div class="row3">
+      <div class="field"><label for="sp-type">Document</label><select id="sp-type"></select></div>
+      <div class="field"><label for="sp-serial">Serial</label><input type="text" id="sp-serial" inputmode="numeric"></div>
+      <div class="field"><label for="sp-reason">Reason</label><input type="text" id="sp-reason"></div>
+    </div>
+    <div class="btnrow"><button type="button" class="btn ghost" id="do-spoil">Record spoiled leaf</button></div>
+  </section>
+
+  <!-- ───────── receivables ───────── -->
+  <section class="card panel" id="panel-receivables" hidden>
+    <h2>Invoices not fully paid</h2>
+    <div class="tablewrap">
+      <table class="breakdown" id="recv-table">
+        <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="num">Total</th><th class="num">Settled</th><th class="num">Balance</th><th class="num">Days</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="recv-empty" hidden>Every issued invoice is settled.</p>
+  </section>
+
+  <!-- ───────── summary ───────── -->
+  <section class="card panel" id="panel-summary" hidden>
+    <h2>Sales and collection summary</h2>
+    <div class="row3">
+      <div class="field"><label for="sum-from">From</label><input type="date" id="sum-from"></div>
+      <div class="field"><label for="sum-to">To</label><input type="date" id="sum-to"></div>
+      <div class="field"><label>&nbsp;</label><button type="button" class="btn ghost wide" id="sum-run">Show</button></div>
+    </div>
+    <div id="summary-out"></div>
+    <div class="btnrow">
+      <a class="btn ghost" id="dl-sales" href="#">Sales journal (CSV)</a>
+      <a class="btn ghost" id="dl-cash" href="#">Cash receipts journal (CSV)</a>
+      <a class="btn ghost" id="dl-eis" href="#">E-invoicing data (JSON)</a>
+    </div>
+    <p class="note">The e-invoicing file holds every data element of each invoice and receipt in its own field. It is not the BIR's EIS transmission format and nothing is sent anywhere: map the fields to the current EIS specification, or hand the file to whoever does your EIS integration.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Business registration and rates</h2>
+    <p class="hint">Printed on every document exactly as typed. Use the details on your BIR Certificate of Registration.</p>
+    <div class="row2">
+      <div class="field"><label for="st-name">Registered name</label><input type="text" id="st-name"></div>
+      <div class="field"><label for="st-trade">Business (trade) name</label><input type="text" id="st-trade"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="st-tin">TIN <span class="hint">9 digits + branch code</span></label><input type="text" id="st-tin" placeholder="000-000-000-000"></div>
+      <div class="field checkfield"><label><input type="checkbox" id="st-vat"> VAT-registered</label></div>
+    </div>
+    <div class="field"><label for="st-address">Registered address</label><input type="text" id="st-address"></div>
+    <div class="row2">
+      <div class="field"><label for="st-title">Invoice title <span class="hint">as printed on your ATP form</span></label><input type="text" id="st-title"></div>
+      <div class="field"><label for="st-nonvat">Non-VAT notice <span class="hint">printed if not VAT-registered</span></label><input type="text" id="st-nonvat"></div>
+    </div>
+    <h3 class="sub">Rates <span class="basis convention">check current rules</span></h3>
+    <div class="row2">
+      <div class="field"><label for="st-vatrate">VAT rate</label><div class="inp has-suf"><input type="text" id="st-vatrate" inputmode="decimal"><span class="suf">%</span></div></div>
+      <div class="field"><label for="st-threshold">Show buyer name, address and TIN from <span class="hint">invoice amount</span></label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="st-threshold" inputmode="decimal"></div></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="st-cwt">Expected withholding by customers <span class="hint">on the VAT-exclusive amount</span></label><div class="inp has-suf"><input type="text" id="st-cwt" inputmode="decimal"><span class="suf">%</span></div></div>
+      <div class="field"><label for="st-low">Warn when a range has this many serials left</label><input type="text" id="st-low" inputmode="numeric"></div>
+    </div>
+    <div class="btnrow"><button type="button" class="btn primary" id="save-settings">Save</button></div>
+    <p class="note">Each rate is a starting value, not a ruling. The withholding rate a customer applies depends on how they classify your service; the buyer-information threshold and the VAT rate are set by the BIR. Confirm each with your accountant or RDO.</p>
+  </section>
+
+  <!-- ───────── printable document ───────── -->
+  <section class="card panel printable" id="panel-print" hidden>
+    <div class="btnrow noprint">
+      <button type="button" class="btn primary" id="do-print">Print</button>
+      <button type="button" class="btn ghost" id="close-print">Close</button>
+    </div>
+    <div id="print-doc"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence. Your book stays in one file on this machine.</span>
+    <span>Not a BIR-accredited system; see the README for what it does not do.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

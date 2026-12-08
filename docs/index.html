@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>BIR Serial-Compliant Receipt Book (PH) · Open MSME</title>
+<meta name="description" content="A free, single-binary receipt book for Philippine trucking, 3PL and courier businesses: issue invoices, official receipts, delivery receipts and billing statements in order from your ATP ranges, account for every serial, track Form 2307s owed, and produce the sales and collection summary and an e-invoicing data export.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Serial-Compliant Receipt Book <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · Philippines</p>
+    <h1>BIR serial-compliant receipt book for trucking, 3PL and courier businesses</h1>
+    <p class="lede">A handwritten receipt book fails in predictable ways: a skipped number nobody can explain, a cancelled leaf thrown away, an invoice dated before the one above it, a customer's withholding with no 2307 to show for it. This keeps the book on your own machine, issues every document from the ranges on your Authority to Print strictly in order, and makes every serial account for itself.</p>
+    <div class="who">
+      <span class="pill">Trucking · 3PL · courier · forwarders</span>
+      <span class="pill reg">NIRC ss. 113, 237, 237-A, 238 · RA 11976 (EOPT) · BIR Form 2307</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>It holds your approved number ranges.</strong> For each document type you enter the range printed under your Authority to Print — the ATP number, its date, the first and last serial. Ranges of one type may not overlap. When a range runs low (50 serials left by default) it tells you to apply for the next one; when it runs out it moves to the next range you have entered.</p>
+
+    <p><strong>It issues four documents from them, in order.</strong> The <em>invoice</em> (titled as on your ATP form — "Service Invoice" by default), the <em>official receipt</em>, the <em>delivery receipt</em> that travels with the cargo, and the <em>billing statement</em>. Each takes the next serial. Two date rules are enforced on every one: not before the range was approved, and never dated earlier than a lower serial or later than a higher one — consecutive serials run in date order.</p>
+
+    <p><strong>It accounts for every serial.</strong> A document issued in error is <em>voided</em>, never deleted: the serial stays in the book with the reason. A leaf torn or lost before use is recorded as <em>spoiled</em>. Leaves you filled in by hand while the laptop was off are recorded with their own serial. Anything between the first serial and the highest used that is none of these shows as a <em>gap</em>, by number, so you find it before an examiner does.</p>
+
+    <p><strong>It does the invoice arithmetic.</strong> VATable, VAT-exempt and zero-rated sales, VAT shown separately, prices entered with or without VAT, quantities to three decimals (tonnes, kilometres). VAT is worked once on the invoice's VATable total, not line by line, so the breakdown always adds back to the amount due. All money is integer centavos. A non-VAT seller's invoices show non-VAT sales and your non-VAT notice.</p>
+
+    <p><strong>It tracks what customers withhold.</strong> Corporate customers often pay a trucker's invoice less creditable withholding tax and owe you a <strong>BIR Form 2307</strong> for it. Each official receipt records the cash and the amount withheld per invoice, shows the amount you would expect at your rate, and the summary lists — by quarter and customer — every withholding for which you have not yet marked a 2307 received. Those are the certificates you need before you can credit the tax.</p>
+
+    <p><strong>It closes the month.</strong> The sales and collection summary for any period: documents issued, voided and spoiled per type with their serial range; VATable sales, output VAT, exempt and zero-rated sales; cash collected and tax withheld; a month-by-month table; unpaid invoices with days outstanding. The sales journal and cash receipts journal download as CSV, and every invoice and receipt downloads as an e-invoicing data file.</p>
+
+    <h2>Who it's for</h2>
+    <p>Trucking operators, third-party logistics providers, couriers and forwarders registered with the BIR, who issue documents from pre-printed ATP booklets or loose-leaf forms and want the controls a booklet cannot give: no skipped numbers, no back-dating, a running VAT and withholding total, and a monthly summary that does not start with adding up carbon copies.</p>
+
+    <h2>Worked example</h2>
+    <p>Bagwis Trucking, VAT-registered, has an ATP for service invoices 0001–5000 and one for official receipts 0001–5000.</p>
+    <ol class="steps">
+      <li>A Calamba–Pasig trip for Lakbay Foods Corp. at ₱10,000.00 before VAT. Invoice <code>0001</code>: VATable sales ₱10,000.00, VAT (12%) ₱1,200.00, total amount due ₱11,200.00. Because the amount is over the buyer-information threshold and the buyer is VAT-registered, the tool refuses it until Lakbay's name, address and TIN are filled in.</li>
+      <li>Lakbay pays ₱11,000.00 and withholds ₱200.00. Official receipt <code>0001</code> applies both to invoice 0001, which is now fully settled. The tool shows the expected withholding — 2% of the VAT-exclusive ₱10,000.00 is ₱200.00 — so a short payment that is not withholding stands out.</li>
+      <li>The quarter's summary lists <code>2026-Q1 · Lakbay Foods Corp. · ₱200.00 · OR 0001</code> under "Form 2307 still owed" until you mark the certificate received.</li>
+      <li>Leaf 0003 of the invoice pad was torn. Until it is recorded as spoiled, the series shows <code>1 unaccounted · gap 0003</code>.</li>
+      <li>An attempt to issue invoice 0004 dated before invoice 0002 is refused: an earlier serial carries a later date.</li>
+    </ol>
+
+    <h2>The rules it implements</h2>
+    <div class="tablewrap">
+    <table class="breakdown">
+      <thead><tr><th>Rule</th><th>Instrument</th><th>In the tool</th></tr></thead>
+      <tbody>
+        <tr><td>Invoices and receipts are printed only under authority from the BIR</td><td>National Internal Revenue Code, s. 238; ATP applied for on BIR Form 1906</td><td>Every document draws from a range you entered with its ATP number and date; never before that date</td></tr>
+        <tr><td>An invoice is issued for each sale of goods or services</td><td>NIRC s. 237, as amended by RA 11976</td><td>Serial assigned in order; void and spoiled serials kept, gaps reported</td></tr>
+        <tr><td>The invoice is the primary document; an official receipt is supplementary</td><td>Ease of Paying Taxes Act, RA 11976</td><td>Sales are counted from invoices only; receipts, delivery receipts and billing statements are printed as supplementary documents</td></tr>
+        <tr><td>VAT shown as a separate item; VATable, exempt and zero-rated sales shown apart; buyer's details</td><td>NIRC s. 113, as amended by RA 11976</td><td>Breakdown on every invoice; buyer name, address and TIN required from a threshold you set, or when the buyer is VAT-registered</td></tr>
+        <tr><td>12% VAT on the sale of services</td><td>NIRC s. 108</td><td>Default VAT rate, editable</td></tr>
+        <tr><td>Electronic invoicing and sales reporting for covered taxpayers</td><td>NIRC s. 237-A (Electronic Invoicing/Receipting and Sales Reporting System, EIS)</td><td>A field-per-element data export; <em>not</em> the EIS transmission format and not transmitted</td></tr>
+        <tr><td>Certificate of creditable tax withheld</td><td>BIR Form 2307</td><td>Withholding per receipt; 2307s still owed listed by quarter and customer</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+git clone https://github.com/Sreenivas-Sadhu-Prabhakara/bir-serial-compliant-receipt-book-ph
+cd bir-serial-compliant-receipt-book-ph
+go build -o receipt-book .
+./receipt-book
+
+# choose a different port or data file
+./receipt-book -addr 127.0.0.1:8154 -data ~/receipt-book.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. Fill in your registered name, TIN and address under <em>Business &amp; rates</em>, add your ATP ranges under <em>Number series</em>, and issue. It binds to the loopback address, so it is not reachable from your network unless you change <code>-addr</code>.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Serials in order</h3><p>The next serial from the earliest open range, never reused, never skipped. Close a range to stop drawing from it; remove one only while it is unused.</p></div>
+      <div class="feat"><h3>Every serial accounted for</h3><p>Issued, void with reason, spoiled with reason, or recorded from a handwritten leaf. Gaps listed by number on the series control sheet.</p></div>
+      <div class="feat"><h3>Date order enforced</h3><p>No document before its ATP date, after a validity you entered, or out of date order with its neighbouring serials.</p></div>
+      <div class="feat"><h3>VAT breakdown</h3><p>VATable, exempt and zero-rated lines, prices with or without VAT, VAT rounded once per invoice. Integer centavos throughout.</p></div>
+      <div class="feat"><h3>Withholding and 2307s</h3><p>Cash and tax withheld per invoice on each receipt, the expected figure beside it, and the list of certificates customers still owe.</p></div>
+      <div class="feat"><h3>Printable documents</h3><p>Seller's registered name, TIN with branch code, address, title, serial, buyer, lines, VAT breakdown, ATP number and approved range — ready for your ATP loose-leaf.</p></div>
+      <div class="feat"><h3>Month-end summary</h3><p>Counts and serial ranges per type, sales and VAT, collections and withholding, by month. Sales and cash receipts journals as CSV.</p></div>
+      <div class="feat"><h3>E-invoicing data</h3><p>Every invoice and receipt as JSON with each data element in its own field and amounts as exact decimals, ready to map to the EIS specification.</p></div>
+    </div>
+
+    <h2>Indicative figures, and where we stopped short</h2>
+    <details class="assumptions">
+      <summary>Every figure, and what it is based on</summary>
+      <p><strong>VAT 12%.</strong> NIRC s. 108 for services. Editable; documents keep the rate they were issued at.</p>
+      <p><strong>Buyer details from ₱1,000.</strong> A starting value for the amount at or above which the buyer's name, address and TIN are required. Check current rules and change it if your RDO tells you otherwise.</p>
+      <p><strong>Withholding 2% of the VAT-exclusive amount.</strong> A common rate for services, used only to show an expected figure beside what the customer actually withheld. The rate a customer applies depends on how they classify your service; check current rules.</p>
+      <p><strong>ATP validity.</strong> Left blank. Enter an end date only if your ATP states one.</p>
+      <p><strong>Not accredited.</strong> This is not a BIR-registered computerised accounting system, POS or e-invoicing system. If documents are generated by software as the invoice of record, that system must itself be registered with the BIR. Used as intended — the controlled register and print source for your ATP-printed forms — it registers nothing and transmits nothing.</p>
+    </details>
+
+    <div class="note">
+      <p>Confirm every rate, threshold and requirement with your accountant or Revenue District Office before you act on anything here. The tool checks a TIN's shape, not whether the BIR issued it.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/bir-serial-compliant-receipt-book-ph">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

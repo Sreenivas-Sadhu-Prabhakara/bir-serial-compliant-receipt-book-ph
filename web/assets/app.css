@@ -1,0 +1,91 @@
+/* Receipt book — the few components the shared kit does not carry: tabs,
+   status chips, the series control sheet and the printable document. Built
+   from the kit's tokens so light and dark both work. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 24px 0 8px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+.topbar .datafile { max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: .72rem; color: var(--ink-3); }
+@media (max-width: 720px) { .topbar .datafile { display: none; } }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 680px) { .row3, .row2 { grid-template-columns: 1fr; } }
+input[type=date] { width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+.checkfield { display: flex; align-items: flex-end; padding-bottom: 12px; }
+.checkfield label, label.inline { font-size: .9rem; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center; }
+.btnrow.tight { margin-top: 8px; align-items: center; }
+.btn.wide { width: 100%; }
+.btn.small { font-size: .78rem; padding: 5px 9px; }
+a.btn { display: inline-block; }
+a.btn:hover { text-decoration: none; }
+
+.tablewrap { overflow-x: auto; }
+table.lines input, table.lines select { padding: 7px 9px; font-size: .88rem; }
+table.lines td { vertical-align: top; }
+table.lines td.qty { width: 90px; } table.lines td.unit { width: 90px; } table.lines td.price { width: 130px; } table.lines td.vat { width: 110px; }
+.breakdown td input[type=text] { min-width: 80px; }
+.breakdown td.act { white-space: nowrap; text-align: right; }
+.breakdown tr.dim td { color: var(--ink-3); }
+
+.chip { display: inline-block; font-family: var(--mono); font-size: .72rem; padding: 2px 8px; border-radius: 6px;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.chip.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.basis { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 7px; border-radius: 5px;
+  border: 1px solid var(--line-2); background: var(--surface-2); font-weight: 500; }
+.basis.convention { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+
+.series { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 12px; background: var(--surface-2); }
+.series .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.series .head strong { font-size: 1rem; }
+.series .meta { font-size: .82rem; color: var(--ink-3); font-family: var(--mono); }
+.series .bar { height: 8px; border-radius: 4px; background: var(--line); margin: 10px 0 8px; overflow: hidden; }
+.series .bar span { display: block; height: 100%; background: var(--tool); }
+.series .nums { display: flex; gap: 18px; flex-wrap: wrap; font-size: .85rem; color: var(--ink-2); }
+.series ul.warn { margin: 8px 0 0; padding-left: 18px; color: var(--warn); font-size: .85rem; }
+.series .btnrow { margin-top: 10px; }
+
+.preview .result-primary { margin-top: 18px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; font-size: .9rem; max-width: 420px; }
+.kv .kvv { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.kv .t { font-weight: 700; border-top: 1px solid var(--line-2); padding-top: 4px; }
+
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 16px; }
+.counts .c { flex: 1 1 140px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+
+/* the printable document: black on white whatever the theme */
+.docsheet { background: #fff; color: #111; border: 1px solid #bbb; border-radius: 6px; padding: 26px 28px; font-size: .9rem; }
+.docsheet .seller { text-align: center; line-height: 1.35; }
+.docsheet .seller .nm { font-size: 1.15rem; font-weight: 800; }
+.docsheet .title { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 10px; border-top: 2px solid #111; padding-top: 10px; }
+.docsheet .title h3 { margin: 0; letter-spacing: .06em; }
+.docsheet .serial { font-family: var(--mono); font-size: 1.05rem; color: #b91c1c; }
+.docsheet table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+.docsheet th, .docsheet td { border: 1px solid #999; padding: 5px 7px; text-align: left; }
+.docsheet td.num, .docsheet th.num { text-align: right; font-family: var(--mono); }
+.docsheet .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+.docsheet .tot { margin-left: auto; max-width: 320px; }
+.docsheet .tot div { display: flex; justify-content: space-between; padding: 2px 0; }
+.docsheet .tot .big { font-weight: 800; border-top: 1px solid #111; }
+.docsheet .foot { border: none; margin: 18px 0 0; padding: 0; font-size: .75rem; color: #333; display: block; }
+.docsheet .stamp { color: #b91c1c; font-weight: 800; font-size: 1.3rem; letter-spacing: .1em; border: 3px solid #b91c1c; display: inline-block; padding: 2px 12px; margin: 6px 0; }
+.docsheet .sign { display: flex; gap: 30px; margin-top: 34px; }
+.docsheet .sign div { flex: 1; border-top: 1px solid #111; padding-top: 4px; font-size: .75rem; text-align: center; }
+
+@media print {
+  body.printing .topbar, body.printing .hero, body.printing .tabs, body.printing .flash, body.printing .foot,
+  body.printing .panel:not(.printable), body.printing .noprint, body.printing #ready-note { display: none !important; }
+  body.printing .printable { border: none; padding: 0; }
+  .docsheet { border: none; padding: 0; }
+}
