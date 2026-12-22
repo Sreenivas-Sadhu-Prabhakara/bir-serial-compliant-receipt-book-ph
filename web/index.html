@@ -81,7 +81,7 @@
 
     <div id="lines-block">
       <h3 class="sub">Lines</h3>
-      <div class="tablewrap">
+      <div tabindex="0" class="tablewrap">
         <table class="breakdown lines">
           <thead><tr><th>Description</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price ₱</th><th>VAT</th><th></th></tr></thead>
           <tbody id="lines"></tbody>
@@ -108,7 +108,7 @@
     <div id="apply-block" hidden>
       <h3 class="sub">Invoices paid by this receipt</h3>
       <p class="hint">Cash is what was handed over. Withheld is the creditable withholding tax the customer deducted; you will need their BIR Form 2307 for it. The expected figure uses the rate in Business &amp; rates on the VAT-exclusive amount.</p>
-      <div class="tablewrap">
+      <div tabindex="0" class="tablewrap">
         <table class="breakdown">
           <thead><tr><th>Invoice</th><th>Customer</th><th class="num">Balance</th><th class="num">Cash ₱</th><th class="num">Withheld ₱</th></tr></thead>
           <tbody id="apply-rows"></tbody>
@@ -118,7 +118,7 @@
 
     <div id="bill-block" hidden>
       <h3 class="sub">Invoices on this statement</h3>
-      <div class="tablewrap">
+      <div tabindex="0" class="tablewrap">
         <table class="breakdown">
           <thead><tr><th></th><th>Invoice</th><th>Date</th><th>Customer</th><th class="num">Balance</th></tr></thead>
           <tbody id="bill-rows"></tbody>
@@ -147,7 +147,7 @@
       <div class="field"><label for="book-from">From</label><input type="date" id="book-from"></div>
       <div class="field"><label for="book-to">To</label><input type="date" id="book-to"></div>
     </div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="book-table">
         <thead><tr><th>Document</th><th>Serial</th><th>Date</th><th>Status</th><th>Party</th><th class="num">Amount</th><th class="num">Balance</th><th></th></tr></thead>
         <tbody></tbody>
@@ -189,7 +189,7 @@
   <!-- ───────── receivables ───────── -->
   <section class="card panel" id="panel-receivables" hidden>
     <h2>Invoices not fully paid</h2>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="recv-table">
         <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="num">Total</th><th class="num">Settled</th><th class="num">Balance</th><th class="num">Days</th></tr></thead>
         <tbody></tbody>
