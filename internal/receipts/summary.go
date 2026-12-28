@@ -31,6 +31,7 @@ func (s *SalesTotals) add(t Totals) {
 	s.ZeroRated += t.ZeroRated
 	s.NonVATSales += t.NonVATSales
 	s.Total += t.Total
+	s.CWT += t.CWT
 }
 
 // CollectionTotals adds up official receipts.

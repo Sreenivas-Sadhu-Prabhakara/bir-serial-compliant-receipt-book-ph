@@ -68,6 +68,9 @@ type EISDocument struct {
 	ZeroRated        string       `json:"zeroRatedSales"`
 	NonVATSales      string       `json:"nonVatSales"`
 	Total            string       `json:"totalAmount"`
+	CWT              string       `json:"creditableWithholdingTax,omitempty"`
+	CWTRate          string       `json:"creditableWithholdingRatePercent,omitempty"`
+	NetPayable       string       `json:"netAmountPayable,omitempty"`
 	ATPNumber        string       `json:"atpNumber"`
 	ATPDate          string       `json:"atpDate"`
 	RangeFrom        string       `json:"approvedSeriesFrom"`
@@ -131,6 +134,10 @@ func (b *Book) ExportEIS(from, to string) (EISExport, error) {
 			ATPNumber: sr.ATPNumber, ATPDate: sr.ATPDate,
 			RangeFrom: FormatSerial(sr.From, sr.Width()), RangeTo: FormatSerial(sr.To, sr.Width()),
 		}
+		if d.Withholding == WithholdingYes {
+			e.CWT, e.NetPayable = PlainPesos(d.Totals.CWT), PlainPesos(d.Totals.Total-d.Totals.CWT)
+			e.CWTRate = strings.TrimSuffix(FormatRate(d.CWTRate), "%")
+		}
 		for i, l := range d.Lines {
 			e.Lines = append(e.Lines, EISLine{
 				LineNo: i + 1, Description: l.Description, Quantity: FormatQuantity(l.Quantity), Unit: l.Unit,
@@ -151,16 +158,16 @@ func (b *Book) ExportEIS(from, to string) (EISExport, error) {
 func WriteSalesJournalCSV(w io.Writer, s Summary) error {
 	out := csv.NewWriter(w)
 	_ = out.Write([]string{"date", "invoice_no", "status", "buyer", "buyer_tin", "vatable_sales", "vat",
-		"vat_exempt_sales", "zero_rated_sales", "non_vat_sales", "total", "note"})
+		"vat_exempt_sales", "zero_rated_sales", "non_vat_sales", "total", "note", "less_creditable_withholding_tax"})
 	for _, r := range s.SalesJournal {
 		t := r.Totals
 		_ = out.Write([]string{r.Date, r.Display, string(r.Status), safeCell(r.Buyer), r.TIN,
 			PlainPesos(t.VatableSales), PlainPesos(t.VAT), PlainPesos(t.ExemptSales), PlainPesos(t.ZeroRated),
-			PlainPesos(t.NonVATSales), PlainPesos(t.Total), safeCell(r.Note)})
+			PlainPesos(t.NonVATSales), PlainPesos(t.Total), safeCell(r.Note), PlainPesos(t.CWT)})
 	}
 	t := s.Sales.Totals
 	_ = out.Write([]string{"", "TOTAL", "", "", "", PlainPesos(t.VatableSales), PlainPesos(t.VAT),
-		PlainPesos(t.ExemptSales), PlainPesos(t.ZeroRated), PlainPesos(t.NonVATSales), PlainPesos(t.Total), ""})
+		PlainPesos(t.ExemptSales), PlainPesos(t.ZeroRated), PlainPesos(t.NonVATSales), PlainPesos(t.Total), "", PlainPesos(t.CWT)})
 	out.Flush()
 	return out.Error()
 }

@@ -263,6 +263,8 @@ type DocInput struct {
 	Buyer            Party              `json:"buyer"`
 	Lines            []LineInput        `json:"lines"`
 	PricesIncludeVAT bool               `json:"pricesIncludeVat"`
+	Withholding      Withholding        `json:"withholding"`
+	CWTRate          string             `json:"cwtRate"`
 	Applied          []ApplicationInput `json:"applied"`
 	Billed           []int64            `json:"billed"`
 	Trip             *Trip              `json:"trip"`
@@ -282,6 +284,10 @@ func (b *Book) Issue(in DocInput) (Document, error) {
 	doc, _, err := b.build(in, false)
 	if err != nil {
 		return Document{}, err
+	}
+	if doc.WithholdingOpen() {
+		return Document{}, fmt.Errorf("say whether this customer withholds creditable tax: since %s an invoice for such a sale shows the tax on its own line. "+
+			"For a walk-in customer who has not told you otherwise, choose No", CWTLineFrom)
 	}
 	b.Documents = append(b.Documents, doc)
 	b.Normalise()
@@ -479,6 +485,9 @@ func (b *Book) buildInvoice(doc *Document, in DocInput) error {
 	if doc.Totals.Total > maxAmount {
 		return errors.New("the invoice total is too large")
 	}
+	if err := addWithholding(doc, in); err != nil {
+		return err
+	}
 	if doc.Totals.Total >= b.Settings.BuyerInfoThreshold || doc.Buyer.VATRegistered {
 		var missing []string
 		if doc.Buyer.Name == "" {
@@ -498,6 +507,31 @@ func (b *Book) buildInvoice(doc *Document, in DocInput) error {
 			return fmt.Errorf("the buyer's %s must be shown because %s", strings.Join(missing, ", "), why)
 		}
 	}
+	return nil
+}
+
+// addWithholding works the withholding line: one rate on the whole sale net of
+// VAT, rounded once.
+//
+// shortcut: one rate for the whole invoice, add a rate per line when users bill
+// services withheld at different rates together.
+func addWithholding(doc *Document, in DocInput) error {
+	switch in.Withholding {
+	case "", WithholdingNo:
+	case WithholdingYes:
+		rate, err := ParseRate(in.CWTRate)
+		if err != nil {
+			return fmt.Errorf("withholding rate: %w", err)
+		}
+		if rate <= 0 || rate > 50_00 {
+			return errors.New("give the rate the customer withholds at, more than 0% and no more than 50%")
+		}
+		doc.CWTRate = rate
+		doc.Totals.CWT = ApplyRate(doc.Totals.Total-doc.Totals.VAT, rate)
+	default:
+		return fmt.Errorf("%q is not an answer to whether the customer withholds tax: use yes or no", in.Withholding)
+	}
+	doc.Withholding = in.Withholding
 	return nil
 }
 
@@ -563,9 +597,13 @@ func (b *Book) buildReceipt(doc *Document, in DocInput) error {
 			return fmt.Errorf("payment %d settles ₱%s but invoice %d has only ₱%s outstanding",
 				n, FormatPesos(cash+cwt), a.InvoiceSerial, FormatPesos(left))
 		}
+		rate := b.Settings.CWTRate
+		if inv.Withholding != "" { // the invoice says; "no" carries a rate of zero
+			rate = inv.CWTRate
+		}
 		doc.Applied = append(doc.Applied, Application{
 			InvoiceSerial: a.InvoiceSerial, Cash: cash, CWT: cwt,
-			ExpectedCWT: ExpectedCWT(inv.Totals, cash+cwt, b.Settings.CWTRate),
+			ExpectedCWT: ExpectedCWT(inv.Totals, cash+cwt, rate),
 		})
 		doc.Totals.Total += cash
 	}

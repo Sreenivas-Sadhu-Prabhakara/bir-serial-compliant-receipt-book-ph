@@ -93,6 +93,24 @@
       </div>
     </div>
 
+    <div id="wh-block" hidden>
+      <h3 class="sub">Tax withheld by the customer</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="wh-answer">Does this customer withhold tax from the payment? <span class="hint">ask them; if yes, it is printed on its own line</span></label>
+          <select id="wh-answer">
+            <option value="">Choose yes or no</option>
+            <option value="no">No</option>
+            <option value="yes">Yes, creditable withholding tax</option>
+          </select>
+        </div>
+        <div class="field" id="wh-rate-wrap" hidden>
+          <label for="wh-rate">Rate they withhold <span class="hint">on the whole sale without VAT</span></label>
+          <div class="inp has-suf"><input type="text" id="wh-rate" inputmode="decimal"><span class="suf">%</span></div>
+        </div>
+      </div>
+    </div>
+
     <div id="trip-block" hidden>
       <h3 class="sub">Trip</h3>
       <div class="row2">
@@ -107,7 +125,7 @@
 
     <div id="apply-block" hidden>
       <h3 class="sub">Invoices paid by this receipt</h3>
-      <p class="hint">Cash is what was handed over. Withheld is the creditable withholding tax the customer deducted; you will need their BIR Form 2307 for it. The expected figure uses the rate in Business &amp; rates on the VAT-exclusive amount.</p>
+      <p class="hint">Cash is what was handed over. Withheld is the creditable withholding tax the customer deducted; you will need their BIR Form 2307 for it. The expected figure uses the rate on the invoice, or the one in Business &amp; rates if the invoice does not say, on the VAT-exclusive amount.</p>
       <div tabindex="0" class="tablewrap">
         <table class="breakdown">
           <thead><tr><th>Invoice</th><th>Customer</th><th class="num">Balance</th><th class="num">Cash ₱</th><th class="num">Withheld ₱</th></tr></thead>
@@ -251,6 +269,7 @@
       <button type="button" class="btn primary" id="do-print">Print</button>
       <button type="button" class="btn ghost" id="close-print">Close</button>
     </div>
+    <p class="note noprint" id="wh-note" hidden></p>
     <div id="print-doc"></div>
   </section>
 

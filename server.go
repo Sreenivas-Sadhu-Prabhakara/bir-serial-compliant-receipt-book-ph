@@ -82,6 +82,13 @@ type stateResponse struct {
 	Ready    string                  `json:"ready"`
 	Types    []typeInfo              `json:"types"`
 	Series   []receipts.SeriesReport `json:"series"`
+	CWTLine  cwtLine                 `json:"cwtLine"`
+}
+
+// cwtLine is the rule on the withholding line of an invoice, for the interface.
+type cwtLine struct {
+	From  string `json:"from"`
+	Label string `json:"label"`
 }
 
 // settingsView shows rates and amounts the way the form edits them.
@@ -103,7 +110,8 @@ func viewSettings(st receipts.Settings) settingsView {
 
 func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 	today := s.today()
-	out := stateResponse{Today: today, DataFile: s.store.Path()}
+	out := stateResponse{Today: today, DataFile: s.store.Path(),
+		CWTLine: cwtLine{From: receipts.CWTLineFrom, Label: receipts.CWTLineLabel}}
 	s.store.Read(func(b *receipts.Book) {
 		out.Settings = viewSettings(b.Settings)
 		if err := b.Settings.ReadyToIssue(); err != nil {
@@ -130,10 +138,12 @@ type docView struct {
 	Label   string            `json:"label"`
 	Balance receipts.Centavos `json:"balance"`
 	Series  *receipts.Series  `json:"series,omitempty"`
+	// WithholdingOpen: the invoice should say whether the customer withholds.
+	WithholdingOpen bool `json:"withholdingOpen,omitempty"`
 }
 
 func view(b *receipts.Book, d receipts.Document, withSeries bool) docView {
-	v := docView{Document: d, Display: b.Display(d), Label: d.Type.Label()}
+	v := docView{Document: d, Display: b.Display(d), Label: d.Type.Label(), WithholdingOpen: d.WithholdingOpen()}
 	if d.Type == receipts.Invoice {
 		v.Balance = b.Outstanding(d.Serial)
 	}

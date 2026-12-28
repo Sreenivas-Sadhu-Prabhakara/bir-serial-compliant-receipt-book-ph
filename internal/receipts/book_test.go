@@ -481,3 +481,94 @@ func TestQuarterOf(t *testing.T) {
 		}
 	}
 }
+
+func TestWithholdingLineOnTheInvoice(t *testing.T) {
+	b := newBook(t)
+	issue := func(date string, answer Withholding, rate string) (Document, error) {
+		return b.Issue(DocInput{Type: Invoice, Date: date, Buyer: customer, Withholding: answer, CWTRate: rate,
+			Lines: []LineInput{{Description: "Trucking", Quantity: "1", UnitPrice: "10,000"}}})
+	}
+
+	// The last day of the old rule asks nothing; the first day of the new one does.
+	old, err := issue("2026-10-15", "", "")
+	if err != nil || old.WithholdingOpen() || old.Totals.CWT != 0 {
+		t.Fatalf("15 October: %+v %v", old, err)
+	}
+	if _, err := issue("2026-10-16", "", ""); err == nil || !strings.Contains(err.Error(), "withholds") {
+		t.Errorf("16 October without an answer: %v", err)
+	}
+	if d, err := b.Preview(DocInput{Type: Invoice, Date: "2026-10-16", Buyer: customer,
+		Lines: []LineInput{{Description: "x", Quantity: "1", UnitPrice: "1"}}}); err != nil || !d.WithholdingOpen() {
+		t.Errorf("a preview shows the totals and says the question is open: %+v %v", d, err)
+	}
+	for _, rate := range []string{"", "0", "51", "abc"} {
+		if _, err := issue("2026-10-16", WithholdingYes, rate); err == nil {
+			t.Errorf("yes at a rate of %q was accepted", rate)
+		}
+	}
+	if _, err := issue("2026-10-16", "maybe", ""); err == nil {
+		t.Error("an unknown answer was accepted")
+	}
+
+	no, err := issue("2026-10-16", WithholdingNo, "2")
+	if err != nil || no.Totals.CWT != 0 || no.CWTRate != 0 {
+		t.Fatalf("no: %+v %v", no, err)
+	}
+	// 10,000.00 + 1,200.00 VAT; 1 per cent of 10,000.00 is 100.00.
+	yes, err := issue("2026-10-16", WithholdingYes, "1")
+	if err != nil || yes.Totals.Total != 1120000 || yes.Totals.CWT != 10000 || yes.CWTRate != 100 {
+		t.Fatalf("yes: %+v %v", yes, err)
+	}
+	if b.Outstanding(yes.Serial) != 1120000 {
+		t.Error("the balance stays the full total until a receipt settles it")
+	}
+
+	// A receipt expects what each invoice says, not the 2 per cent in Settings.
+	or, err := b.Issue(DocInput{Type: OfficialReceipt, Date: "2026-10-20", Buyer: customer, Applied: []ApplicationInput{
+		{InvoiceSerial: old.Serial, Cash: "11,200"}, {InvoiceSerial: no.Serial, Cash: "11,200"},
+		{InvoiceSerial: yes.Serial, Cash: "11,100", CWT: "100"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []Centavos{20000, 0, 10000} {
+		if got := or.Applied[i].ExpectedCWT; got != want {
+			t.Errorf("payment %d expects %d, want %d", i+1, got, want)
+		}
+	}
+
+	e, err := b.ExportEIS("2026-10-01", "2026-10-31")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := e.Documents[2]; d.CWT != "100.00" || d.CWTRate != "1" || d.NetPayable != "11100.00" {
+		t.Errorf("export %+v", d)
+	}
+	if d := e.Documents[0]; d.CWT != "" || d.NetPayable != "" {
+		t.Errorf("an invoice without the line exports none: %+v", d)
+	}
+	sum, _ := b.Summarise("2026-10-01", "2026-10-31")
+	var buf bytes.Buffer
+	if err := WriteSalesJournalCSV(&buf, sum); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(buf.String(), ",11200.00,,100.00\n") || !strings.HasSuffix(buf.String(), ",33600.00,,100.00\n") {
+		t.Errorf("sales journal:\n%s", buf.String())
+	}
+}
+
+// An invoice written by the version published before 22 December 2026.
+func TestAnInvoiceSavedBeforeTheChangeKeepsItsFigures(t *testing.T) {
+	const saved = `{"type":"SI","serial":1,"seriesId":"S1","date":"2026-11-03","status":"issued","buyer":{"name":"Lakbay","tin":"","address":"","vatRegistered":false},
+"vatRate":1200,"sellerVat":true,"totals":{"vatableSales":100000,"vat":12000,"exemptSales":0,"zeroRatedSales":0,"nonVatSales":0,"total":112000}}`
+	var d Document
+	if err := json.Unmarshal([]byte(saved), &d); err != nil {
+		t.Fatal(err)
+	}
+	if d.Totals.Total != 112000 || d.Totals.CWT != 0 || !d.WithholdingOpen() {
+		t.Errorf("the saved invoice changed: %+v", d)
+	}
+	raw, err := json.Marshal(d)
+	if err != nil || strings.Contains(string(raw), "cwt") || strings.Contains(string(raw), "withholding") {
+		t.Errorf("saving it again must not add figures: %s %v", raw, err)
+	}
+}

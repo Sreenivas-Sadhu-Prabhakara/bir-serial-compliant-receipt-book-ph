@@ -167,6 +167,7 @@
     var t = byId("doc-type").value;
     byId("party-heading").textContent = PARTY[t] || "Buyer";
     byId("lines-block").hidden = !(t === "SI" || t === "DR");
+    byId("wh-block").hidden = t !== "SI";
     byId("trip-block").hidden = t !== "DR";
     byId("apply-block").hidden = t !== "OR";
     byId("bill-block").hidden = t !== "BS";
@@ -174,6 +175,20 @@
     updateNextHint();
     if (t === "OR" || t === "BS") loadOpenInvoices(t);
     if ((t === "SI" || t === "DR") && !byId("lines").children.length) addLine();
+  }
+
+  /* The answer belongs to one customer and one sale, so it is asked again when
+     either changes. */
+  function clearWithholding() {
+    byId("wh-answer").value = "";
+    byId("wh-rate").value = "";
+    byId("wh-rate-wrap").hidden = true;
+  }
+
+  function onWithholding() {
+    var yes = byId("wh-answer").value === "yes";
+    byId("wh-rate-wrap").hidden = !yes;
+    if (yes && !byId("wh-rate").value) byId("wh-rate").value = state.settings.cwtRateText;
   }
 
   function loadOpenInvoices(t) {
@@ -226,6 +241,10 @@
       lines: [], applied: [], billed: []
     };
     if (input.serial < 0) input.serial = -1;
+    if (t === "SI") {
+      input.withholding = byId("wh-answer").value;
+      if (input.withholding === "yes") input.cwtRate = byId("wh-rate").value;
+    }
     if (t === "SI" || t === "DR") {
       byId("lines").querySelectorAll("tr").forEach(function (tr) {
         var line = {};
@@ -278,8 +297,16 @@
       kv(box, "SI " + a.invoiceSerial + " withheld (expected ₱" + pesos(a.expectedCwt) + ")", pesos(a.cwt));
     });
     kv(box, d.type === "OR" ? "Cash received" : "Total", pesos(d.totals.total), true);
+    if (d.withholding === "yes") {
+      kv(box, state.cwtLine.label, pesos(d.totals.cwt));
+      kv(box, "Net amount payable", pesos(d.totals.total - (d.totals.cwt || 0)), true);
+    }
     card.appendChild(box);
     out.appendChild(card);
+    if (d.withholdingOpen) {
+      out.appendChild(el("p", "note", "Say above whether this customer withholds tax. Since " + state.cwtLine.from +
+        " an invoice for a sale subject to creditable withholding must show the tax on its own line."));
+    }
   }
 
   function preview() {
@@ -299,6 +326,7 @@
       "trip-plate", "trip-driver", "trip-origin", "trip-dest"].forEach(function (id) { byId(id).value = ""; });
     byId("buyer-vat").checked = false;
     byId("incl-vat").checked = false;
+    clearWithholding();
     clear(byId("lines"));
     clear(byId("preview"));
     onTypeChange();
@@ -310,6 +338,10 @@
     var box = byId("print-doc");
     clear(box);
     box.appendChild(docSheet(d));
+    var note = byId("wh-note");
+    note.hidden = !d.withholdingOpen;
+    note.textContent = d.withholdingOpen ? "This invoice does not say whether the customer withholds tax. Since " + state.cwtLine.from +
+      " an invoice for a sale subject to creditable withholding must show the tax on its own line. If this customer does withhold, you correct it with a credit memo, not by changing this invoice (Revenue Memorandum Circular No. 112-2026). This tool does not issue credit memos. This note is not printed." : "";
     var panel = byId("panel-print");
     panel.hidden = false;
     panel.scrollIntoView({ block: "start" });
@@ -398,6 +430,10 @@
         row("VAT (" + (d.vatRate / 100) + "%)", d.totals.vat);
       }
       row("TOTAL AMOUNT DUE", d.totals.total, true);
+      if (d.withholding === "yes") {
+        row(state.cwtLine.label + " (" + (d.cwtRate / 100) + "%)", d.totals.cwt || 0);
+        row("NET AMOUNT PAYABLE", d.totals.total - (d.totals.cwt || 0), true);
+      }
     } else if (d.type === "OR") {
       row("Amount received", d.totals.total, true);
     } else if (d.type === "BS") {
@@ -706,6 +742,8 @@
     b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
   });
   byId("doc-type").addEventListener("change", onTypeChange);
+  byId("wh-answer").addEventListener("change", onWithholding);
+  ["buyer-name", "buyer-tin"].forEach(function (id) { byId(id).addEventListener("change", clearWithholding); });
   byId("add-line").addEventListener("click", function () { addLine(); });
   byId("do-preview").addEventListener("click", preview);
   byId("do-issue").addEventListener("click", issue);

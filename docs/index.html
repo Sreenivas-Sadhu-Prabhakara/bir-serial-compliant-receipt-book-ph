@@ -46,7 +46,7 @@
 
     <p><strong>It does the invoice arithmetic.</strong> VATable, VAT-exempt and zero-rated sales, VAT shown separately, prices entered with or without VAT, quantities to three decimals (tonnes, kilometres). VAT is worked once on the invoice's VATable total, not line by line, so the breakdown always adds back to the amount due. All money is integer centavos. A non-VAT seller's invoices show non-VAT sales and your non-VAT notice.</p>
 
-    <p><strong>It tracks what customers withhold.</strong> Corporate customers often pay a trucker's invoice less creditable withholding tax and owe you a <strong>BIR Form 2307</strong> for it. Each official receipt records the cash and the amount withheld per invoice, shows the amount you would expect at your rate, and the summary lists — by quarter and customer — every withholding for which you have not yet marked a 2307 received. Those are the certificates you need before you can credit the tax.</p>
+    <p><strong>It tracks what customers withhold.</strong> Corporate customers often pay a trucker's invoice less creditable withholding tax and owe you a <strong>BIR Form 2307</strong> for it. Since 16 October 2026 the invoice for such a sale must show that tax on its own line: the tool asks whether the customer withholds and at what rate, and prints <em>Less: Creditable Withholding Tax</em> and the net amount payable. Each official receipt records the cash and the amount withheld per invoice, shows the amount you would expect at the rate on the invoice, and the summary lists — by quarter and customer — every withholding for which you have not yet marked a 2307 received. Those are the certificates you need before you can credit the tax.</p>
 
     <p><strong>It closes the month.</strong> The sales and collection summary for any period: documents issued, voided and spoiled per type with their serial range; VATable sales, output VAT, exempt and zero-rated sales; cash collected and tax withheld; a month-by-month table; unpaid invoices with days outstanding. The sales journal and cash receipts journal download as CSV, and every invoice and receipt downloads as an e-invoicing data file.</p>
 
@@ -56,9 +56,9 @@
     <h2>Worked example</h2>
     <p>Bagwis Trucking, VAT-registered, has an ATP for service invoices 0001–5000 and one for official receipts 0001–5000.</p>
     <ol class="steps">
-      <li>A Calamba–Pasig trip for Lakbay Foods Corp. at ₱10,000.00 before VAT. Invoice <code>0001</code>: VATable sales ₱10,000.00, VAT (12%) ₱1,200.00, total amount due ₱11,200.00. Because the amount is over the buyer-information threshold and the buyer is VAT-registered, the tool refuses it until Lakbay's name, address and TIN are filled in.</li>
+      <li>A Calamba–Pasig trip for Lakbay Foods Corp. at ₱10,000.00 before VAT. Invoice <code>0001</code>: VATable sales ₱10,000.00, VAT (12%) ₱1,200.00, total amount due ₱11,200.00. Lakbay says it withholds 2%, so the invoice goes on: <em>Less: Creditable Withholding Tax (2%)</em> ₱200.00, net amount payable ₱11,000.00. Because the amount is over the buyer-information threshold and the buyer is VAT-registered, the tool refuses it until Lakbay's name, address and TIN are filled in.</li>
       <li>Lakbay pays ₱11,000.00 and withholds ₱200.00. Official receipt <code>0001</code> applies both to invoice 0001, which is now fully settled. The tool shows the expected withholding — 2% of the VAT-exclusive ₱10,000.00 is ₱200.00 — so a short payment that is not withholding stands out.</li>
-      <li>The quarter's summary lists <code>2026-Q1 · Lakbay Foods Corp. · ₱200.00 · OR 0001</code> under "Form 2307 still owed" until you mark the certificate received.</li>
+      <li>The quarter's summary lists <code>2026-Q4 · Lakbay Foods Corp. · ₱200.00 · OR 0001</code> under "Form 2307 still owed" until you mark the certificate received.</li>
       <li>Leaf 0003 of the invoice pad was torn. Until it is recorded as spoiled, the series shows <code>1 unaccounted · gap 0003</code>.</li>
       <li>An attempt to issue invoice 0004 dated before invoice 0002 is refused: an earlier serial carries a later date.</li>
     </ol>
@@ -74,6 +74,7 @@
         <tr><td>VAT shown as a separate item; VATable, exempt and zero-rated sales shown apart; buyer's details</td><td>NIRC s. 113, as amended by RA 11976</td><td>Breakdown on every invoice; buyer name, address and TIN required from a threshold you set, or when the buyer is VAT-registered</td></tr>
         <tr><td>12% VAT on the sale of services</td><td>NIRC s. 108</td><td>Default VAT rate, editable</td></tr>
         <tr><td>Electronic invoicing and sales reporting for covered taxpayers</td><td>NIRC s. 237-A (Electronic Invoicing/Receipting and Sales Reporting System, EIS)</td><td>A field-per-element data export; <em>not</em> the EIS transmission format and not transmitted</td></tr>
+        <tr><td>Creditable withholding tax shown as a separate item on the invoice, for a sale subject to it, on invoices dated from 16 October 2026</td><td>Revenue Regulations No. 6-2026 (<a href="https://www.grantthornton.com.ph/insights/articles-and-updates1/tax-notes/bir-requires-creditable-withholding-tax-to-be-shown-separately-on-invoices/">Grant Thornton, 21 October 2026</a>); Revenue Memorandum Circular No. 112-2026 (<a href="https://www.sunstar.com.ph/cebu/tell-it-to-sunstar-bir-clarifies-the-presentation-of-creditable-withholding-tax-cwt-in-sales-invoices-and-provides-transitory-compliance-guidelines">SunStar, 3 November 2026</a>)</td><td>Yes or no and the rate on every invoice; the line and the net amount payable are printed and exported</td></tr>
         <tr><td>Certificate of creditable tax withheld</td><td>BIR Form 2307</td><td>Withholding per receipt; 2307s still owed listed by quarter and customer</td></tr>
       </tbody>
     </table>
@@ -100,8 +101,8 @@ go test ./...</pre>
       <div class="feat"><h3>Every serial accounted for</h3><p>Issued, void with reason, spoiled with reason, or recorded from a handwritten leaf. Gaps listed by number on the series control sheet.</p></div>
       <div class="feat"><h3>Date order enforced</h3><p>No document before its ATP date, after a validity you entered, or out of date order with its neighbouring serials.</p></div>
       <div class="feat"><h3>VAT breakdown</h3><p>VATable, exempt and zero-rated lines, prices with or without VAT, VAT rounded once per invoice. Integer centavos throughout.</p></div>
-      <div class="feat"><h3>Withholding and 2307s</h3><p>Cash and tax withheld per invoice on each receipt, the expected figure beside it, and the list of certificates customers still owe.</p></div>
-      <div class="feat"><h3>Printable documents</h3><p>Seller's registered name, TIN with branch code, address, title, serial, buyer, lines, VAT breakdown, ATP number and approved range — ready for your ATP loose-leaf.</p></div>
+      <div class="feat"><h3>Withholding and 2307s</h3><p>Cash and tax withheld per invoice on each receipt, the line on the invoice from 16 October 2026, and the list of certificates customers still owe.</p></div>
+      <div class="feat"><h3>Printable documents</h3><p>Seller's registered name, TIN with branch code, address, title, serial, buyer, lines, VAT breakdown, withholding line, ATP number and approved range — ready for your ATP loose-leaf.</p></div>
       <div class="feat"><h3>Month-end summary</h3><p>Counts and serial ranges per type, sales and VAT, collections and withholding, by month. Sales and cash receipts journals as CSV.</p></div>
       <div class="feat"><h3>E-invoicing data</h3><p>Every invoice and receipt as JSON with each data element in its own field and amounts as exact decimals, ready to map to the EIS specification.</p></div>
     </div>
@@ -111,7 +112,7 @@ go test ./...</pre>
       <summary>Every figure, and what it is based on</summary>
       <p><strong>VAT 12%.</strong> NIRC s. 108 for services. Editable; documents keep the rate they were issued at.</p>
       <p><strong>Buyer details from ₱1,000.</strong> A starting value for the amount at or above which the buyer's name, address and TIN are required. Check current rules and change it if your RDO tells you otherwise.</p>
-      <p><strong>Withholding 2% of the VAT-exclusive amount.</strong> A common rate for services, used only to show an expected figure beside what the customer actually withheld. The rate a customer applies depends on how they classify your service; check current rules.</p>
+      <p><strong>Withholding 2% of the VAT-exclusive amount.</strong> A common rate for services, offered when you say a customer withholds, and you change it to the rate they give you. One rate covers the whole sale without VAT; bill parts withheld at different rates on separate invoices. The rate a customer applies depends on how they classify your service; check current rules.</p>
       <p><strong>ATP validity.</strong> Left blank. Enter an end date only if your ATP states one.</p>
       <p><strong>Not accredited.</strong> This is not a BIR-registered computerised accounting system, POS or e-invoicing system. If documents are generated by software as the invoice of record, that system must itself be registered with the BIR. Used as intended — the controlled register and print source for your ATP-printed forms — it registers nothing and transmits nothing.</p>
     </details>

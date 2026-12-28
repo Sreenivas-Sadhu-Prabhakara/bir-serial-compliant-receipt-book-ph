@@ -1,1 +1,5 @@
 :root{--tool:#0f766e}
+/* This tool's name is long: on a phone it wraps rather than push the Theme button off screen. */
+@media (max-width: 480px) { .topbar .brand { white-space: normal; min-width: 0; line-height: 1.2; } }
+/* The footer link sits in running text: underline it, colour alone does not mark a link. */
+.foot a { text-decoration: underline; text-underline-offset: 3px; }

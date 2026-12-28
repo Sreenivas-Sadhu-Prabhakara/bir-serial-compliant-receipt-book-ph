@@ -71,6 +71,27 @@ const (
 	Spoiled Status = "spoiled"
 )
 
+// Withholding is the answer to one question on an invoice: does this customer
+// have to withhold creditable tax from the payment? Empty means nobody was
+// asked, as on every invoice issued before the tool asked it.
+type Withholding string
+
+const (
+	WithholdingYes Withholding = "yes"
+	WithholdingNo  Withholding = "no"
+)
+
+const (
+	// CWTLineFrom is the first day on which an invoice for a sale subject to
+	// creditable withholding tax must show that tax on its own line. Revenue
+	// Regulations No. 6-2026, published 1 October 2026 and in force fifteen
+	// days later; Revenue Memorandum Circular No. 112-2026.
+	// https://www.grantthornton.com.ph/insights/articles-and-updates1/tax-notes/bir-requires-creditable-withholding-tax-to-be-shown-separately-on-invoices/
+	CWTLineFrom = "2026-10-16"
+	// CWTLineLabel is one of the three wordings the circular accepts.
+	CWTLineLabel = "Less: Creditable Withholding Tax"
+)
+
 // DateLayout is the only date format the book stores.
 const DateLayout = "2006-01-02"
 
@@ -222,6 +243,9 @@ type Totals struct {
 	ZeroRated    Centavos `json:"zeroRatedSales"`
 	NonVATSales  Centavos `json:"nonVatSales"`
 	Total        Centavos `json:"total"`
+	// CWT is the withholding line of an invoice. Total does not change with
+	// it: the customer pays Total less CWT and covers the rest with a 2307.
+	CWT Centavos `json:"cwt,omitempty"`
 }
 
 // Application is part of an official receipt paying one invoice. Cash is what
@@ -231,7 +255,7 @@ type Application struct {
 	InvoiceSerial int64    `json:"invoiceSerial"`
 	Cash          Centavos `json:"cash"`
 	CWT           Centavos `json:"cwt"`
-	// ExpectedCWT is the configured rate on the VAT-exclusive part settled.
+	// ExpectedCWT is the invoice's own rate, or else the configured one, on the VAT-exclusive part settled.
 	ExpectedCWT Centavos `json:"expectedCwt"`
 }
 
@@ -257,6 +281,8 @@ type Document struct {
 	VATRate          BasisPoints `json:"vatRate"`
 	SellerVAT        bool        `json:"sellerVat"`
 	Totals           Totals      `json:"totals"`
+	Withholding      Withholding `json:"withholding,omitempty"`
+	CWTRate          BasisPoints `json:"cwtRate,omitempty"`
 
 	Applied      []Application `json:"applied,omitempty"`
 	Form2307     bool          `json:"form2307,omitempty"`
@@ -272,6 +298,12 @@ type Document struct {
 	// Manual is true when the serial was recorded from a handwritten or
 	// pre-printed leaf rather than assigned by the tool.
 	Manual bool `json:"manual,omitempty"`
+}
+
+// WithholdingOpen reports an issued invoice of the period in which the line is
+// required that does not say whether the customer withholds.
+func (d Document) WithholdingOpen() bool {
+	return d.Type == Invoice && d.Status == Issued && d.Withholding == "" && d.Date >= CWTLineFrom
 }
 
 // CWT is the total withheld on an official receipt.

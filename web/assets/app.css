@@ -42,7 +42,7 @@ table.lines td.qty { width: 90px; } table.lines td.unit { width: 90px; } table.l
 .chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
 .basis { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 7px; border-radius: 5px;
   border: 1px solid var(--line-2); background: var(--surface-2); font-weight: 500; }
-.basis.convention { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+.basis.convention { color: color-mix(in srgb, var(--warn) 78%, var(--ink)); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
 
 .series { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 12px; background: var(--surface-2); }
 .series .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
