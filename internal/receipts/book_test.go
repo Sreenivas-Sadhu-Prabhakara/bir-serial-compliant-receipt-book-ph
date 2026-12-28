@@ -494,7 +494,7 @@ func TestWithholdingLineOnTheInvoice(t *testing.T) {
 	if err != nil || old.WithholdingOpen() || old.Totals.CWT != 0 {
 		t.Fatalf("15 October: %+v %v", old, err)
 	}
-	if _, err := issue("2026-10-16", "", ""); err == nil || !strings.Contains(err.Error(), "withholds") {
+	if _, err := issue("2026-10-16", "", ""); err == nil || !strings.Contains(err.Error(), "withholds") || !strings.Contains(err.Error(), "RR 6-2026") {
 		t.Errorf("16 October without an answer: %v", err)
 	}
 	if d, err := b.Preview(DocInput{Type: Invoice, Date: "2026-10-16", Buyer: customer,
@@ -551,7 +551,9 @@ func TestWithholdingLineOnTheInvoice(t *testing.T) {
 	if err := WriteSalesJournalCSV(&buf, sum); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(buf.String(), ",11200.00,,100.00\n") || !strings.HasSuffix(buf.String(), ",33600.00,,100.00\n") {
+	if !strings.Contains(buf.String(), ",11200.00,,100.00\n") || !strings.HasSuffix(buf.String(), ",33600.00,,100.00\n") ||
+		strings.Count(buf.String(), ",11200.00,,\n") != 2 { // the 15 October and the "no" invoice print no line
+
 		t.Errorf("sales journal:\n%s", buf.String())
 	}
 }

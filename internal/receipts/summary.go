@@ -59,6 +59,8 @@ type JournalRow struct {
 	Buyer   string  `json:"buyer"`
 	TIN     string  `json:"tin"`
 	Totals  Totals  `json:"totals"`
+	// Withholding is the invoice's answer; only "yes" prints the line.
+	Withholding Withholding `json:"withholding,omitempty"`
 	// Cash receipts only.
 	Cash     Centavos `json:"cash"`
 	CWT      Centavos `json:"cwt"`
@@ -164,7 +166,7 @@ func (b *Book) Summarise(from, to string) (Summary, error) {
 		switch d.Type {
 		case Invoice:
 			if d.Status == Issued {
-				row.Totals = d.Totals
+				row.Totals, row.Withholding = d.Totals, d.Withholding
 				sum.Sales.add(d.Totals)
 				month(d.Date).Sales.add(d.Totals)
 			}

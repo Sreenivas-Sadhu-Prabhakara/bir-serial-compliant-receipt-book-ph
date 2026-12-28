@@ -89,6 +89,7 @@
       var note = byId("ready-note");
       note.textContent = s.ready ? s.ready + "." : "";
       note.hidden = !s.ready;
+      byId("wh-hint").textContent = "ask them. Since " + s.cwtLine.from + " (RR 6-2026) a sale they withhold on shows the tax on its own line";
       fillTypeSelects();
       updateNextHint();
       return s;

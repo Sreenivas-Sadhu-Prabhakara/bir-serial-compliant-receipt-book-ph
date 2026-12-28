@@ -61,7 +61,7 @@ go test ./...
 
 Layout: `internal/receipts/` is the pure domain (money, series, documents, VAT, withholding, summary, exports) with its tests; `server.go` / `store.go` are the stdlib HTTP API and the JSON data file (atomic write, mode 0600); `web/` is the embedded interface; `docs/` is the GitHub Pages explainer.
 
-Books saved before 22 December 2026 open unchanged. Their invoices print as they were issued; one dated from 16 October 2026 shows a note on screen that it does not say whether the customer withholds. The sales journal CSV has one new last column, `less_creditable_withholding_tax`.
+Books saved before 22 December 2026 open unchanged. Their invoices print as they were issued; one dated from 16 October 2026 shows a note on screen that it does not say whether the customer withholds. The sales journal CSV has one new last column, `less_creditable_withholding_tax`, filled only for invoices that print the line and blank for the rest.
 
 Data stays on your machine in one JSON file. The tool makes no outbound network connection.
 

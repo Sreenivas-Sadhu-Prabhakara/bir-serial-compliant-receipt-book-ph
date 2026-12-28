@@ -286,7 +286,7 @@ func (b *Book) Issue(in DocInput) (Document, error) {
 		return Document{}, err
 	}
 	if doc.WithholdingOpen() {
-		return Document{}, fmt.Errorf("say whether this customer withholds creditable tax: since %s an invoice for such a sale shows the tax on its own line. "+
+		return Document{}, fmt.Errorf("say whether this customer withholds creditable tax: since %s (RR 6-2026) an invoice for such a sale shows the tax on its own line. "+
 			"For a walk-in customer who has not told you otherwise, choose No", CWTLineFrom)
 	}
 	b.Documents = append(b.Documents, doc)

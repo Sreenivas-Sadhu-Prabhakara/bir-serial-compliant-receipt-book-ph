@@ -161,9 +161,13 @@ func WriteSalesJournalCSV(w io.Writer, s Summary) error {
 		"vat_exempt_sales", "zero_rated_sales", "non_vat_sales", "total", "note", "less_creditable_withholding_tax"})
 	for _, r := range s.SalesJournal {
 		t := r.Totals
+		cwt := "" // no line on the invoice: blank, not a reassuring 0.00
+		if r.Withholding == WithholdingYes {
+			cwt = PlainPesos(t.CWT)
+		}
 		_ = out.Write([]string{r.Date, r.Display, string(r.Status), safeCell(r.Buyer), r.TIN,
 			PlainPesos(t.VatableSales), PlainPesos(t.VAT), PlainPesos(t.ExemptSales), PlainPesos(t.ZeroRated),
-			PlainPesos(t.NonVATSales), PlainPesos(t.Total), safeCell(r.Note), PlainPesos(t.CWT)})
+			PlainPesos(t.NonVATSales), PlainPesos(t.Total), safeCell(r.Note), cwt})
 	}
 	t := s.Sales.Totals
 	_ = out.Write([]string{"", "TOTAL", "", "", "", PlainPesos(t.VatableSales), PlainPesos(t.VAT),
